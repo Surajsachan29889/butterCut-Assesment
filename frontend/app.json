@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Video Editing App",
+    "slug": "video-editing-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.webp",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/icon.webp",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.videoeditingapp"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.webp",
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.videoeditingapp"
+    },
+    "web": {
+      "favicon": "./assets/icon.webp"
+    }
+  }
+}
+

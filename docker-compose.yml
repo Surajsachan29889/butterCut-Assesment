@@ -1,0 +1,29 @@
+version: "3.9"
+
+services:
+  backend:
+    build:
+      context: ./backend
+    container_name: butterai-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/jobs:/app/jobs
+      - ./backend/output:/app/output
+    environment:
+      - PYTHONUNBUFFERED=1
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: butterai-frontend
+    ports:
+      - "19006:19006"
+    environment:
+      - EXPO_NO_TELEMETRY=1
+      - NODE_ENV=development
+      - API_BASE_URL=http://backend:8000
+    depends_on:
+      - backend
+
+
