@@ -118,10 +118,10 @@ const GizmoOverlayComponent = ({
       onStartShouldSetPanResponder: () => true,
       onPanResponderGrant: () => {
         curr.current = {
-          x: overlay.x,
-          y: overlay.y,
-          w: overlay.width,
-          h: overlay.height,
+          x: (animX as any)._value ?? overlay.x,
+          y: (animY as any)._value ?? overlay.y,
+          w: (animW as any)._value ?? overlay.width,
+          h: (animH as any)._value ?? overlay.height,
         };
       },
       onPanResponderMove: (_, g) => {
