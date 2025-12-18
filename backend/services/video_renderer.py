@@ -10,7 +10,6 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 def get_executable_path(name: str) -> str:
-    """Finds ffmpeg or ffprobe in common paths."""
     path = shutil.which(name)
     if path:
         return path
@@ -21,7 +20,6 @@ def get_executable_path(name: str) -> str:
     return name
 
 def get_video_resolution(video_path: Path) -> Tuple[int, int]:
-    """Uses ffprobe to get the actual video width and height."""
     ffprobe = get_executable_path('ffprobe')
     try:
         cmd = [
@@ -36,7 +34,6 @@ def get_video_resolution(video_path: Path) -> Tuple[int, int]:
     except Exception as e:
         logger.error(f"Error getting resolution: {e}")
     
-    # Fallback to standard HD if detection fails
     return 1920, 1080
 
 def cleanup_files(file_paths: List[Path]):
@@ -60,11 +57,9 @@ def render_video_with_overlays(
         if not input_video_path.exists():
             return False
 
-        # 1. Detect Real Video Resolution
         vid_w, vid_h = get_video_resolution(input_video_path)
         logger.info(f"Detected Video Resolution: {vid_w}x{vid_h}")
 
-        # --- Build FFmpeg Command ---
         cmd = [ffmpeg, "-i", str(input_video_path)]
         
         filter_chains = []
@@ -76,8 +71,6 @@ def render_video_with_overlays(
             o_type = overlay.get("type")
             content = overlay.get("content")
             
-            # --- SCALING LOGIC START ---
-            # Get dimensions sent from React Native
             canvas_w = float(overlay.get("canvas_width", 0))
             canvas_h = float(overlay.get("canvas_height", 0))
             
@@ -86,17 +79,13 @@ def render_video_with_overlays(
             raw_w = float(overlay.get("width", -1))
             raw_h = float(overlay.get("height", -1))
 
-            # Calculate Scale Factor (Video / Canvas)
-            # Default to 1.0 if canvas data is missing
             scale_x = vid_w / canvas_w if canvas_w > 0 else 1.0
             scale_y = vid_h / canvas_h if canvas_h > 0 else 1.0
             
-            # Apply scaling
             final_x = int(raw_x * scale_x)
             final_y = int(raw_y * scale_y)
             final_w = int(raw_w * scale_x) if raw_w > 0 else -1
             final_h = int(raw_h * scale_y) if raw_h > 0 else -1
-            # --- SCALING LOGIC END ---
 
             start = overlay.get("startTime", 0)
             end = overlay.get("endTime", 0)
@@ -105,10 +94,6 @@ def render_video_with_overlays(
             if o_type == "text":
                 text_content = content.replace(":", "\\:").replace("'", "'\\''")
                 next_label = f"[v{overlay_label_idx}]"
-                
-                # --- INCREASED FONT SCALING ---
-                # We use the scale_x factor directly to map mobile font size to video
-                # Base size 80 provides a much larger default than 40
                 font_size = int(80 * (vid_w / 1000)) 
                 
                 filter_chains.append(
@@ -129,10 +114,7 @@ def render_video_with_overlays(
                 else: cmd.extend(["-i", str(asset_path)])
 
                 scaled_label = f"[scaled{input_index}]"
-                
-                # Ensure dimensions are even (FFmpeg requirement for some codecs)
                 if final_w > 0 and final_h > 0:
-                    # Make sure w/h are divisible by 2
                     final_w = final_w + 1 if final_w % 2 != 0 else final_w
                     final_h = final_h + 1 if final_h % 2 != 0 else final_h
                     
